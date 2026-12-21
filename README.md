@@ -1,11 +1,11 @@
 # `cluster-env` — Encrypted `.env.dome`, Leak Scanner & Secret Injector
 
-`cluster-env` is a **104 KB** zero-dependency native CLI tool written in pure **Cluster** (`cl`) that replaces `dotenvx`, `sops`, and `gitleaks` for `.env` management:
+`cluster-env` v2.0.0 is a **148 KB** zero-dependency native CLI tool written in pure **Cluster** (`cl`) that replaces `dotenvx`, `sops`, `age`, and `gitleaks` for `.env` management:
 
-- **Authenticated Encryption (`.env.dome`)**: Encrypts `.env` files with **PBKDF2-HMAC-SHA256** (10,000 iterations) + **ChaCha20-Poly1305 AEAD** (`std.kdf`). The `.dome` format seals your real keys inside—safe to commit `.env.dome` to Git!
-- **In-Memory Secret Injection (`run -- <cmd>`)**: Decrypts `.env.dome` in memory and injects variables directly into child processes (`sys_env_set`) without ever writing plaintext `.env` to disk.
-- **Repo Secret Leak Scanner (`scan`)**: Scans source trees for leaked AWS keys (`AKIA...`), GitHub PATs (`ghp_`, `github_pat_`), Stripe keys (`sk_live_`), OpenAI (`sk-proj-`), Anthropic (`sk-ant-`), Google (`AIza...`), Slack tokens (`xoxb-`), and private keys—with redacted previews.
-- **Multi-Environment Slots (`--env`)** + `keygen`, `set`, `get`, and `check --example .env.example`.
+- **Symmetric & Asymmetric `.env.dome` Encryption**: Supports both **X25519 public-key encryption** (`keygen --asym` / `--pubkey`, so devs/CI can encrypt without holding the private decryption key) and **PBKDF2-HMAC-SHA256 + ChaCha20-Poly1305 AEAD**.
+- **In-Memory Injection & `${VAR}` Interpolation**: `run -- <cmd>` and `export` decrypt `.env.dome` in RAM, expand `${VAR}` / `$VAR` references, and inject into child processes with zero plaintext written to disk.
+- **Encrypted `diff`, Key `rotate` & Git `hook`**: Safely diff two `.dome` files (masked by default), rotate keys in one command, and install a `.git/hooks/pre-commit` guard.
+- **Repo Leak Scanner (`scan`)**: Detects AWS, GitHub, Stripe, OpenAI, Anthropic, Google, Slack, private keys, and high-entropy hardcoded secret assignments.
 
 ---
 

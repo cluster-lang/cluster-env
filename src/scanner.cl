@@ -94,6 +94,24 @@ fn _sc_scan_file(path: string, &findings: vector[LeakFinding]):
         p9 := _sc_find(ln, "xoxb-")
         if p9 >= 0:
             findings.push(LeakFinding(path, i + 1, "SLACK_BOT_TOKEN", _sc_redact(ln, p9)))
+        // High-entropy secret assignment check
+        if _sc_find(ln, "SECRET") >= 0 or _sc_find(ln, "API_KEY") >= 0 or _sc_find(ln, "PASSWORD") >= 0 or _sc_find(ln, "AUTH_TOKEN") >= 0:
+            eq_p := _sc_find(ln, "=")
+            if eq_p > 0 and len(ln) - eq_p >= 18:
+                rhs := ev_trim(substring(ln, eq_p + 1, len(ln) - eq_p - 1))
+                if len(rhs) >= 18 and _sc_find(rhs, "EXAMPLE") < 0 and _sc_find(rhs, "example") < 0 and _sc_find(rhs, "changeme") < 0 and _sc_find(rhs, "YOUR_") < 0 and _sc_find(rhs, "$") < 0:
+                    has_d := 0
+                    has_u := 0
+                    has_l := 0
+                    ri := 0
+                    while ri < len(rhs):
+                        rc := byte_at(rhs, ri) & 255
+                        if rc >= 48 and rc <= 57: has_d = 1
+                        elif rc >= 65 and rc <= 90: has_u = 1
+                        elif rc >= 97 and rc <= 122: has_l = 1
+                        ri = ri + 1
+                    if has_d + has_u + has_l == 3:
+                        findings.push(LeakFinding(path, i + 1, "HIGH_ENTROPY_SECRET", _sc_redact(rhs, 0)))
         i = i + 1
 
 fn scan_path(target: string, &findings: vector[LeakFinding]):

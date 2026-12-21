@@ -206,3 +206,53 @@ fn env_serialize(doc: EnvDoc) -> string:
         strbuf_push_char(&sb, 10)
         i = i + 1
     return strbuf_take(&sb)
+
+fn _ev_is_ident(c: int) -> int:
+    if c >= 65 and c <= 90: return 1
+    if c >= 97 and c <= 122: return 1
+    if c >= 48 and c <= 57: return 1
+    if c == 95: return 1
+    return 0
+
+fn env_expand(&doc: EnvDoc):
+    i := 0
+    while i < doc.vals.len():
+        v := doc.vals[i]
+        n := len(v)
+        sb := strbuf_new(n + 16)
+        j := 0
+        while j < n:
+            c := byte_at(v, j) & 255
+            if c == 36 and j + 1 < n:
+                nx := byte_at(v, j + 1) & 255
+                if nx == 123:
+                    // ${VAR}
+                    k := j + 2
+                    ksb := strbuf_new(32)
+                    while k < n and (byte_at(v, k) & 255) != 125:
+                        strbuf_push_char(&ksb, byte_at(v, k) & 255)
+                        k = k + 1
+                    vname := strbuf_take(&ksb)
+                    if k < n and (byte_at(v, k) & 255) == 125:
+                        strbuf_push(&sb, env_get(doc, vname, ""))
+                        j = k + 1
+                    else:
+                        strbuf_push_char(&sb, c)
+                        j = j + 1
+                elif _ev_is_ident(nx) == 1:
+                    k2 := j + 1
+                    ksb2 := strbuf_new(32)
+                    while k2 < n and _ev_is_ident(byte_at(v, k2) & 255) == 1:
+                        strbuf_push_char(&ksb2, byte_at(v, k2) & 255)
+                        k2 = k2 + 1
+                    vname2 := strbuf_take(&ksb2)
+                    strbuf_push(&sb, env_get(doc, vname2, ""))
+                    j = k2
+                else:
+                    strbuf_push_char(&sb, c)
+                    j = j + 1
+            else:
+                strbuf_push_char(&sb, c)
+                j = j + 1
+        doc.vals[i] = strbuf_take(&sb)
+        i = i + 1

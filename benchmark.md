@@ -1,6 +1,6 @@
 # `cluster-env` Benchmark & Feature Comparison
 
-Measured on Linux (`x86_64`) comparing `cluster-env v1.0.0` (`bin/cluster-env`, **104 KB** native LLVM `-O2` binary, zero dependencies) against Python 3 (`hashlib` + `re`) and Node/Go equivalents (`dotenvx`, `sops`).
+Measured on Linux (`x86_64`) comparing `cluster-env v2.0.0` (`bin/cluster-env`, **148 KB** native LLVM `-O2` binary, zero dependencies) against Python 3 (`hashlib` + `re`) and Node/Go equivalents (`dotenvx`, `sops`, `gitleaks`).
 
 ---
 
@@ -23,9 +23,11 @@ Measured on Linux (`x86_64`) comparing `cluster-env v1.0.0` (`bin/cluster-env`, 
 
 | Feature | `cluster-env` | `dotenvx` (Node/JS) | `sops` (Go) | `python-dotenv` |
 | :--- | :---: | :---: | :---: | :---: |
-| **AEAD `.env.dome` Encryption** | ✅ (ChaCha20-Poly1305 + PBKDF2-SHA256) | ✅ (AES-GCM / ECIES) | ✅ (AES-GCM) | ❌ |
-| **In-Memory `run -- <cmd>` Injection** | ✅ (no plaintext `.env` on disk) | ✅ | ✅ (`exec-env`) | ❌ (requires code changes) |
-| **Multi-Environment Slots (`--env prod`)** | ✅ | ✅ | ⚠️ (separate files) | ❌ |
-| **Built-in Repo Secret Leak Scanner (`scan`)** | ✅ (AWS/GitHub/Stripe/OpenAI/Anthropic/Google/Slack/PEM) | ❌ | ❌ | ❌ |
+| **AEAD `.env.dome` Encryption** | ✅ (X25519 + ChaCha20-Poly1305 / PBKDF2) | ✅ (AES-GCM / ECIES) | ✅ (AES-GCM / age) | ❌ |
+| **Asymmetric Public-Key Encrypt (`--pubkey`)** | ✅ (X25519 Curve25519) | ✅ (ECIES) | ✅ (`age`) | ❌ |
+| **Variable Interpolation (`${VAR}` / `$VAR`)** | ✅ | ✅ | ❌ | ⚠️ |
+| **In-Memory `run -- <cmd>` + `export`** | ✅ (no plaintext `.env` on disk) | ✅ | ✅ (`exec-env`) | ❌ |
+| **Encrypted `diff` & Key `rotate`** | ✅ (`diff` masked + `rotate`) | ⚠️ | ⚠️ | ❌ |
+| **Built-in Repo Leak Scanner + `hook`** | ✅ (Known Prefixes + High-Entropy + Git hook) | ❌ | ❌ | ❌ |
 | **Required Keys Check (`check --example`)** | ✅ | ❌ | ❌ | ❌ |
-| **Zero-Dependency Tiny Binary** | ✅ (**104 KB**) | ❌ (~40+ MB Node / binary) | ❌ (~25–40 MB) | ❌ (Python runtime) |
+| **Zero-Dependency Tiny Binary** | ✅ (**148 KB**) | ❌ (~40+ MB) | ❌ (~25–40 MB) | ❌ (Python runtime) |
