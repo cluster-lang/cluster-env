@@ -1,9 +1,9 @@
-# `cluster-env` — Encrypted `.env.vault`, Leak Scanner & Secret Injector
+# `cluster-env` — Encrypted `.env.dome`, Leak Scanner & Secret Injector
 
 `cluster-env` is a **104 KB** zero-dependency native CLI tool written in pure **Cluster** (`cl`) that replaces `dotenvx`, `sops`, and `gitleaks` for `.env` management:
 
-- **Authenticated Encryption (`.env.vault`)**: Encrypts `.env` files with **PBKDF2-HMAC-SHA256** (10,000 iterations) + **ChaCha20-Poly1305 AEAD** (`std.kdf`). Safe to commit `.env.vault` to Git!
-- **In-Memory Secret Injection (`run -- <cmd>`)**: Decrypts `.env.vault` in memory and injects variables directly into child processes (`sys_env_set`) without ever writing plaintext `.env` to disk.
+- **Authenticated Encryption (`.env.dome`)**: Encrypts `.env` files with **PBKDF2-HMAC-SHA256** (10,000 iterations) + **ChaCha20-Poly1305 AEAD** (`std.kdf`). The `.dome` format seals your real keys inside—safe to commit `.env.dome` to Git!
+- **In-Memory Secret Injection (`run -- <cmd>`)**: Decrypts `.env.dome` in memory and injects variables directly into child processes (`sys_env_set`) without ever writing plaintext `.env` to disk.
 - **Repo Secret Leak Scanner (`scan`)**: Scans source trees for leaked AWS keys (`AKIA...`), GitHub PATs (`ghp_`, `github_pat_`), Stripe keys (`sk_live_`), OpenAI (`sk-proj-`), Anthropic (`sk-ant-`), Google (`AIza...`), Slack tokens (`xoxb-`), and private keys—with redacted previews.
 - **Multi-Environment Slots (`--env`)** + `keygen`, `set`, `get`, and `check --example .env.example`.
 
@@ -15,8 +15,8 @@
 # 1. Generate a 256-bit master key (saved to .env.keys — keep out of Git!)
 cluster-env keygen --env production
 
-# 2. Encrypt .env into .env.vault (safe to commit to Git)
-cluster-env encrypt .env -o .env.vault --env production
+# 2. Encrypt .env into .env.dome (safe to commit to Git)
+cluster-env encrypt .env -o .env.dome --env production
 
 # 3. Run any command with decrypted secrets injected in memory
 cluster-env run --env production -- node server.js

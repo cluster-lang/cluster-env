@@ -23,7 +23,7 @@ Measured on Linux (`x86_64`) comparing `cluster-env v1.0.0` (`bin/cluster-env`, 
 
 | Feature | `cluster-env` | `dotenvx` (Node/JS) | `sops` (Go) | `python-dotenv` |
 | :--- | :---: | :---: | :---: | :---: |
-| **AEAD `.env.vault` Encryption** | ✅ (ChaCha20-Poly1305 + PBKDF2-SHA256) | ✅ (AES-GCM / ECIES) | ✅ (AES-GCM) | ❌ |
+| **AEAD `.env.dome` Encryption** | ✅ (ChaCha20-Poly1305 + PBKDF2-SHA256) | ✅ (AES-GCM / ECIES) | ✅ (AES-GCM) | ❌ |
 | **In-Memory `run -- <cmd>` Injection** | ✅ (no plaintext `.env` on disk) | ✅ | ✅ (`exec-env`) | ❌ (requires code changes) |
 | **Multi-Environment Slots (`--env prod`)** | ✅ | ✅ | ⚠️ (separate files) | ❌ |
 | **Built-in Repo Secret Leak Scanner (`scan`)** | ✅ (AWS/GitHub/Stripe/OpenAI/Anthropic/Google/Slack/PEM) | ❌ | ❌ | ❌ |

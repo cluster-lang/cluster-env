@@ -82,7 +82,7 @@ fn vault_encrypt_file(env_path: string, vault_path: string, env_name: string, ma
     env_set(&vdoc, "VAULT_CIPHER_" + uname, base64_encode(ct))
 
     sb := strbuf_new(1024)
-    strbuf_push(&sb, "# cluster-env vault v1 (ChaCha20-Poly1305 + PBKDF2-SHA256)\n")
+    strbuf_push(&sb, "# cluster-env dome v1 (ChaCha20-Poly1305 + PBKDF2-SHA256)\n")
     strbuf_push(&sb, "# Safe to commit to Git. Keep your master key in .env.keys or CI secrets.\n")
     strbuf_push(&sb, env_serialize(vdoc))
     return write_text(vault_path, strbuf_take(&sb))

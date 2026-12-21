@@ -55,7 +55,7 @@ fn _sc_is_skip_dir(name: string) -> int:
     return 0
 
 fn _sc_is_skip_file(name: string) -> int:
-    if name == ".env.vault" or name == ".env.example":
+    if name == ".env.dome" or name == ".env.vault" or name == ".env.example":
         return 1
     return 0
 

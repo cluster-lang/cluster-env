@@ -16,18 +16,18 @@ fn _print_help():
     println("")
     println("Commands:")
     println("  keygen [--out .env.keys] [--env name]   Generate a 256-bit master key")
-    println("  encrypt [in.env] [-o .env.vault]        Encrypt .env into .env.vault")
-    println("  decrypt [.env.vault] [-o .env]          Decrypt .env.vault to .env (or --stdout)")
+    println("  encrypt [in.env] [-o .env.dome]         Encrypt .env into .env.dome")
+    println("  decrypt [.env.dome] [-o .env]           Decrypt .env.dome to .env (or --stdout)")
     println("  run [opts] -- <cmd...>                  Inject decrypted secrets in-memory & run cmd")
     println("  scan [dir|file] [--json]                Scan repo for leaked API keys & tokens")
-    println("  get <KEY> [--file .env | --vault .env.vault]")
+    println("  get <KEY> [--file .env | --dome .env.dome]")
     println("  set <KEY> <VAL> [--file .env]           Set/update a variable in .env")
     println("  check [.env] [--example .env.example]   Verify required keys exist")
     println("")
     println("Options:")
     println("  --env <name>      Environment slot (default: default)")
     println("  --key <secret>    Master key (or set CLUSTER_ENV_KEY / .env.keys)")
-    println("  --vault <path>    Vault path (default: .env.vault)")
+    println("  --dome <path>     Dome file path (default: .env.dome; alias: --vault)")
     println("  --keys <path>     Keys file path (default: .env.keys)")
     println("  --stdout          Print decrypted output to stdout instead of writing file")
     println("  --json            JSON output for scan")
@@ -64,7 +64,7 @@ fn main() -> int:
 
     env_name := "default"
     explicit_key := ""
-    vault_path := ".env.vault"
+    vault_path := ".env.dome"
     keys_file := ".env.keys"
     out_path := ""
     in_file := ".env"
@@ -88,7 +88,7 @@ fn main() -> int:
         elif a == "--key" and i + 1 < argc:
             i = i + 1
             explicit_key = sys_arg(i)
-        elif a == "--vault" and i + 1 < argc:
+        elif (a == "--dome" or a == "--vault") and i + 1 < argc:
             i = i + 1
             vault_path = sys_arg(i)
         elif a == "--keys" and i + 1 < argc:

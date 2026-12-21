@@ -49,29 +49,29 @@ API_KEY=sk_live_test_998877
 export APP_NAME='Cluster Cloud'
 EOF
 
-$BIN encrypt "$TMP/.env.prod" -o "$TMP/.env.vault" --keys "$TMP/.env.keys" --env production >/dev/null
+$BIN encrypt "$TMP/.env.prod" -o "$TMP/.env.dome" --keys "$TMP/.env.keys" --env production >/dev/null
 assert_eq "encrypt exit 0" "$?" "0"
-vault_txt=$(cat "$TMP/.env.vault")
-assert_contains "vault header" "$vault_txt" "VAULT_CIPHER_PRODUCTION="
+vault_txt=$(cat "$TMP/.env.dome")
+assert_contains "dome header" "$vault_txt" "VAULT_CIPHER_PRODUCTION="
 if echo "$vault_txt" | grep -qF "sk_live_test_998877"; then
-    echo "  [FAIL] plaintext leaked in vault"
+    echo "  [FAIL] plaintext leaked in dome"
     fail=$((fail + 1))
 else
-    echo "  [PASS] plaintext encrypted in vault"
+    echo "  [PASS] plaintext encrypted in dome"
     pass=$((pass + 1))
 fi
 
-dec_out=$($BIN decrypt "$TMP/.env.vault" --keys "$TMP/.env.keys" --env production --stdout)
+dec_out=$($BIN decrypt "$TMP/.env.dome" --keys "$TMP/.env.keys" --env production --stdout)
 assert_eq "decrypt exit 0" "$?" "0"
 assert_contains "decrypted DB_URL" "$dec_out" "DB_URL=postgres://user:pass@db.internal:5432/app"
 assert_contains "decrypted API_KEY" "$dec_out" "API_KEY=sk_live_test_998877"
 assert_contains "decrypted APP_NAME" "$dec_out" "APP_NAME=\"Cluster Cloud\""
 
-$BIN decrypt "$TMP/.env.vault" --key "wrong-key" --env production --stdout >/dev/null 2>&1
+$BIN decrypt "$TMP/.env.dome" --key "wrong-key" --env production --stdout >/dev/null 2>&1
 assert_eq "wrong key rejected exit 2" "$?" "2"
 
 echo "=== 3. In-Memory Secret Injection (run -- cmd) ==="
-run_out=$($BIN run --vault "$TMP/.env.vault" --keys "$TMP/.env.keys" --env production -- printenv API_KEY)
+run_out=$($BIN run --dome "$TMP/.env.dome" --keys "$TMP/.env.keys" --env production -- printenv API_KEY)
 assert_eq "run exit 0" "$?" "0"
 assert_eq "injected API_KEY in child" "$run_out" "sk_live_test_998877"
 
