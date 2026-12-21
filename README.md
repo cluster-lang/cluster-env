@@ -1,5 +1,7 @@
 # `cluster-env` — Encrypted `.env.dome`, Leak Scanner & Secret Injector
 
+> **Status:** This project is under active development — new features will be continuously added over time, and it is **ready for testing and real-world use**.
+
 `cluster-env` v2.0.0 is a **148 KB** zero-dependency native CLI tool written in pure **Cluster** (`cl`) that replaces `dotenvx`, `sops`, `age`, and `gitleaks` for `.env` management:
 
 - **Symmetric & Asymmetric `.env.dome` Encryption**: Supports both **X25519 public-key encryption** (`keygen --asym` / `--pubkey`, so devs/CI can encrypt without holding the private decryption key) and **PBKDF2-HMAC-SHA256 + ChaCha20-Poly1305 AEAD**.
